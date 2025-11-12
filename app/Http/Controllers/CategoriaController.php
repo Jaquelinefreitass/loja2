@@ -27,8 +27,13 @@ class CategoriaController extends Controller
     $this->service->atualizar($categoria, $request->validated());
     return redirect()->route('categorias.index')->with('success',"Categoria #{$categoria->id} atualizada!");
   }
-  public function destroy(Categoria $categoria){
+ public function destroy(Categoria $categoria) {
+    if ($categoria->produtos->count() > 0) {
+        return redirect()->route('categorias.index')
+                         ->with('error', 'Não é possível excluir uma categoria com produtos associados.');
+    }
+    
     $this->service->deletar($categoria);
-    return redirect()->route('categorias.index')->with('success',"Categoria #{$categoria->id} excluída!");
-  }
+    return redirect()->route('categorias.index')->with('success', "Categoria #{$categoria->id} excluída!");
+}
 }
